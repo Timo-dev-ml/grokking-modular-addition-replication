@@ -1,0 +1,25 @@
+[project]
+name = "modular-addition-interp"
+version = "0.1.0"
+description = "Hello World der Mech-Interp-Bibliotheken am Grokking-Transformer von Nanda et al. (a + b mod p)"
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.4",
+    # TL 4.0 removed HookedTransformer (only TransformerBridge for HF models).
+    # For a custom model, and for ARENA/Nanda material, 3.x is the right choice.
+    "transformer-lens>=3,<4",
+    "sae-lens",
+    "circuitsvis",
+    "nnsight",
+    "numpy",
+    "matplotlib",
+    "plotly",
+    "tqdm",
+]
+
+[tool.setuptools]
+packages = ["modadd"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
