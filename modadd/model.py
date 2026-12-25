@@ -43,7 +43,7 @@ def make_dataset(device: str = "cpu"):
     """All p^2 pairs (a, b). Returns tokens [p^2, 3] and labels [p^2]."""
     a = torch.arange(P).repeat_interleave(P)
     b = torch.arange(P).repeat(P)
-    eq = torch.full_like(a, EQ<_TOKEN)
+    eq = torch.full_like(a, EQ_TOKEN)
     tokens = torch.stack([a, b, eq], dim=1).to(device)
     labels = ((a + b) % P).to(device)
     return tokens, labels
