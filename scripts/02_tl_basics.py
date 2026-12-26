@@ -7,16 +7,9 @@ from pathlib import Path
 
 import torch
 
-from modadd.model import P, accuracy, make_dataset, make_model, train_test_split
+from modadd.model import P, accuracy, load_model, make_dataset, train_test_split
 
 ART = Path(__file__).resolve().parent.parent / "artifacts"
-
-
-def load_model(device: str):
-    """model_final.pt only holds weights, so build the architecture first, then fill it."""
-    model = make_model(device)
-    model.load_state_dict(torch.load(ART / "model_final.pt", map_location=device))
-    return model
 
 
 def check(name: str, actual: torch.Tensor, expected: torch.Tensor, atol: float = 1e-3):
@@ -30,7 +23,7 @@ def main():
     torch.set_grad_enabled(False)  # analysis only, no training
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    model = load_model(device)
+    model = load_model(ART / "model_final.pt", device)
     tokens, labels = make_dataset(device)
 
     print("1. Did the model grok?")
@@ -54,7 +47,7 @@ def main():
     check("embed + pos_embed = resid_pre (residual stream before layer 0)",
           cache["hook_embed"] + cache["hook_pos_embed"], cache["resid_pre", 0])
     check("z @ W_O, summed over heads = attn_out",
-          torch.einsum("nphd,hdm->npm", cache["z", 0], model.W_O[0]), cache["attn_out", 0])
+          torch.einsum("bshd,hdm->bsm", cache["z", 0], model.W_O[0]), cache["attn_out", 0])
     check("relu(pre) = post", cache["pre", 0].relu(), cache["post", 0])
     check("resid_pre + attn_out + mlp_out = resid_post",
           cache["resid_pre", 0] + cache["attn_out", 0] + cache["mlp_out", 0], cache["resid_post", 0])

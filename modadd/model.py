@@ -39,6 +39,13 @@ def make_model(device: str = "cpu", seed: int = 999) -> HookedTransformer:
     return model
 
 
+def load_model(path, device: str = "cpu") -> HookedTransformer:
+    """The checkpoint only holds weights, so build the architecture first, then fill it."""
+    model = make_model(device)
+    model.load_state_dict(torch.load(path, map_location=device))
+    return model
+
+
 def make_dataset(device: str = "cpu"):
     """All p^2 pairs (a, b). Returns tokens [p^2, 3] and labels [p^2]."""
     a = torch.arange(P).repeat_interleave(P)
